@@ -13,6 +13,7 @@ class OnboardingActions extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     children: [
       AppButton(text: 'متابعة', onPressed: onNext),
+      const SizedBox(height: 16),
       TextButton(
         onPressed: onSkip,
         child: const Text(

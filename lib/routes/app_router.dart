@@ -1,7 +1,8 @@
-
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:zar3a/features/my_plants/view/my_plants_view.dart';
+import 'package:zar3a/features/my_plants/view_model/plants_cubit.dart';
 
 import 'route_names.dart';
 import '../injection_container/injection_container.dart';
@@ -149,21 +150,23 @@ GoRouter appRouter(AppDependencies dependencies) {
           return BlocProvider(
             create: (_) => VerificationCubit(),
             child: VerificationView(
-              draft: state.extra is AuthDraft
-                  ? state.extra as AuthDraft
-                  : null,
+              draft: state.extra is AuthDraft ? state.extra as AuthDraft : null,
             ),
           );
         },
       ),
+      GoRoute(
+        path: RouteNames.myplants,
+        name: RouteNames.myplants,
+        builder: (context, state) => BlocProvider(
+          create: (_) => PlantsCubit(dependencies.plants)..loadPlants(),
+          child: const MyPlantsView(),
+        ),
+      ),
     ],
 
     errorBuilder: (context, state) {
-      return const Scaffold(
-        body: Center(
-          child: Text('Page Not Found'),
-        ),
-      );
+      return const Scaffold(body: Center(child: Text('Page Not Found')));
     },
   );
 }

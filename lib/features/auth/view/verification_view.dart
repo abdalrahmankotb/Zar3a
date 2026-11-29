@@ -5,7 +5,6 @@ import '../data/model/auth_draft.dart';
 import '../view_model/verification_cubit.dart';
 import '../../../core/widgets/app_button.dart';
 import 'widgets/verification_code_fields.dart';
-import 'widgets/auth_social_row.dart';
 
 class VerificationView extends StatelessWidget {
   const VerificationView({super.key, this.draft});
@@ -98,7 +97,9 @@ class VerificationView extends StatelessWidget {
                       AppButton(
                         text: 'تأكيد',
                         onPressed: () {
-                          if (cubit.check()) {}
+                          if (cubit.check()) {
+                            Navigator.of(context).pushNamed('/home');
+                          }
                         },
                       ),
                     ],

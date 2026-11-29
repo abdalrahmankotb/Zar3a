@@ -60,7 +60,7 @@ class RecoveryCubit extends Cubit<RecoveryState> {
 
   bool codeNext(String code) {
     if (!RegExp(r'^\d{4}$').hasMatch(code)) {
-      _set(error: 'أدخل الأرقام الأربعة لتجربة الشاشة التالية');
+      _set(error: 'أدخل الأرقام الأربعة');
       return false;
     }
     timer?.cancel();

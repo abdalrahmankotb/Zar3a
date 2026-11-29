@@ -112,6 +112,7 @@ class _AuthFormState extends State<AuthForm> {
                   signup: widget.signup,
                 )) {
                   widget.onSuccess();
+                  context.push(RouteNames.myplants);
                 }
               },
             ),
