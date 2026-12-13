@@ -12,4 +12,6 @@ class RouteNames {
   static const String recovery = '/recovery';
   static const String verification = '/verification';
   static const String myplants = '/myplants';
+    static const String chatBot = '/chatbot';
+
 }

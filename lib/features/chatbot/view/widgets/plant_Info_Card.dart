@@ -1,13 +1,10 @@
-import 'package:flutter/widgets.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zar3a/core/theme/app_colors.dart';
+import 'package:zar3a/core/theme/app_text_styles.dart';
 import 'package:zar3a/features/my_plants/data/model/plant_model.dart';
 
 class PlantInfoCard extends StatelessWidget {
-  const PlantInfoCard({
-    super.key,
-    required this.plant,
-  });
+  const PlantInfoCard({super.key, required this.plant});
 
   final PlantModel plant;
 
@@ -21,60 +18,39 @@ class PlantInfoCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(18),
       ),
       child: Row(
+        textDirection: TextDirection.rtl,
         children: [
+          // Plant Image - Right Side
           ClipRRect(
             borderRadius: BorderRadius.circular(14),
-            child: Container(
+            child: Image.asset(
+              plant.imageUrl ?? 'assets/photos/logo.png',
               width: 75,
               height: 75,
-              color: AppColors.background,
-              child: plant.imageUrl != null &&
-                      plant.imageUrl!.isNotEmpty
-                  ? Image.network(
-                      plant.imageUrl!,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) {
-                        return const Icon(
-                          Icons.local_florist,
-                          size: 35,
-                          color: AppColors.primary,
-                        );
-                      },
-                    )
-                  : const Icon(
-                      Icons.local_florist,
-                      size: 35,
-                      color: AppColors.primary,
-                    ),
+              fit: BoxFit.cover,
             ),
           ),
 
           const SizedBox(width: 14),
 
+          // Plant Information - Right Aligned
           Expanded(
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.end,
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Text(
-                  'نتحدث الآن عن نباتك',
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: Colors.white70,
+                SizedBox(
+                  width: double.infinity,
+                  child: Text(
+                    plant.name,
+                    textAlign: TextAlign.right,
+                    style: AppTextStyles.h3.copyWith(
+                      color: AppColors.background,
+                    ),
                   ),
                 ),
 
-                const SizedBox(height: 6),
-
-                Text(
-                  plant.name,
-                  style: const TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white,
-                  ),
-                ),
-
-                const SizedBox(height: 8),
+                
 
                 Container(
                   padding: const EdgeInsets.symmetric(
@@ -86,16 +62,25 @@ class PlantInfoCard extends StatelessWidget {
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Text(
-                    plant.needsCare
-                        ? 'يحتاج إلى رعاية'
-                        : 'حالة الرعاية جيدة',
-                    style: const TextStyle(
-                      fontSize: 11,
-                      color: Colors.white,
-                    ),
+                    plant.needsCare ? 'يحتاج إلى رعاية' : 'حالة الرعاية جيدة',
+                    textAlign: TextAlign.right,
+                    style: const TextStyle(fontSize: 11, color: Colors.white),
                   ),
                 ),
               ],
+            ),
+          ),
+
+          const SizedBox(width: 14),
+
+          // Chatbot Image - Left Side
+          ClipRRect(
+            borderRadius: BorderRadius.circular(14),
+            child: Image.asset(
+              'assets/photos/chatbot.png',
+              width: 75,
+              height: 75,
+              fit: BoxFit.cover,
             ),
           ),
         ],

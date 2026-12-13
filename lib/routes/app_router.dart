@@ -1,7 +1,10 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:zar3a/features/chatbot/view/chat_view.dart';
+import 'package:zar3a/features/chatbot/view_model/chat_cubit.dart';
 import 'package:zar3a/features/location/data/model/selected_location.dart';
+import 'package:zar3a/features/my_plants/data/model/plant_model.dart';
 
 import 'package:zar3a/injection_container/injection_container.dart';
 import 'package:zar3a/routes/route_names.dart';
@@ -39,7 +42,7 @@ import '../features/my_plants/view_model/plants_cubit.dart';
 
 GoRouter appRouter() {
   return GoRouter(
-    initialLocation: RouteNames.splash,
+    initialLocation: RouteNames.chatBot,
 
     routes: [
       // Splash
@@ -165,6 +168,25 @@ GoRouter appRouter() {
           return BlocProvider(
             create: (_) => getIt<PlantsCubit>()..loadPlants(),
             child: const MyPlantsView(),
+          );
+        },
+      ),
+      // Chatbot
+      GoRoute(
+        path: RouteNames.chatBot,
+        name: RouteNames.chatBot,
+        builder: (context, state) {
+          final testPlant = PlantModel(
+            id: "555",
+            name: "طماطم",
+            category: "Vegetable",
+            placement: PlantPlacement.indoor,
+            lastCare: "2026-12-10",
+          );
+
+          return BlocProvider(
+            create: (_) => getIt<ChatbotCubit>(),
+            child: ChatbotView(plant: testPlant),
           );
         },
       ),

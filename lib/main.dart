@@ -9,10 +9,10 @@ Future<void> main() async {
 
   await setupDependencies();
 
-  runApp(MyApp());
+  runApp(Zar3a());
 }
-class MyApp extends StatelessWidget {
-  MyApp({super.key});
+class Zar3a extends StatelessWidget {
+  Zar3a({super.key});
 
   final GoRouter router = appRouter();
 

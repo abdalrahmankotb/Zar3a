@@ -1,7 +1,11 @@
+import 'dart:io';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:zar3a/core/theme/app_colors.dart';
+import 'package:zar3a/core/utils/image_packer.dart';
 import 'package:zar3a/features/chatbot/view/widgets/chat_input_field.dart';
 import 'package:zar3a/features/chatbot/view_model/chat_cubit.dart';
 import 'package:zar3a/features/chatbot/view_model/chat_state.dart';
@@ -25,12 +29,48 @@ class _ChatbotViewState extends State<ChatbotView> {
 
   final ScrollController scrollController = ScrollController();
 
+  XFile? selectedImage;
+
   final List<String> suggestions = [
     'إزاي أعتني بالنبات؟',
     'ما كمية المياه المناسبة؟',
     'هل النبات محتاج تسميد؟',
     'إزاي أحافظ على صحة النبات؟',
   ];
+
+  // اختيار صورة النبات
+  Future<void> selectImage() async {
+    try {
+      final image = await ImagePickerUtils.showImageOptions(context);
+
+      if (image != null && mounted) {
+        setState(() {
+          selectedImage = image;
+        });
+
+        debugPrint('Selected Image Path: ${image.path}');
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('تم اختيار الصورة بنجاح ✅')),
+        );
+      }
+    } catch (e) {
+      debugPrint('Image Picker Error: $e');
+
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('حدث خطأ أثناء اختيار الصورة: $e')),
+      );
+    }
+  }
+
+  // حذف الصورة
+  void removeSelectedImage() {
+    setState(() {
+      selectedImage = null;
+    });
+  }
 
   void sendMessage([String? text]) {
     final message = text ?? messageController.text.trim();
@@ -63,11 +103,41 @@ class _ChatbotViewState extends State<ChatbotView> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
+      appBar: AppBar(
+        centerTitle: true,
+        backgroundColor: AppColors.background,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        leading: IconButton(
+          onPressed: () => Navigator.pop(context),
+          icon: const Icon(
+            Icons.arrow_back_ios_new,
+            color: AppColors.secondary,
+          ),
+        ),
+        title: const Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'المساعد الذكي للنبات',
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                color: AppColors.secondary,
+              ),
+            ),
+            SizedBox(height: 4),
+            Text(
+              'اسألني أي سؤال عن نباتك',
+              style: TextStyle(fontSize: 12, color: Colors.grey),
+            ),
+          ],
+        ),
+        titleSpacing: 0,
+      ),
       body: SafeArea(
         child: Column(
           children: [
-            _buildHeader(),
-
             Expanded(
               child: SingleChildScrollView(
                 controller: scrollController,
@@ -106,64 +176,57 @@ class _ChatbotViewState extends State<ChatbotView> {
               ),
             ),
 
-            ChatInputField(controller: messageController, onSend: sendMessage),
+            // معاينة الصورة المختارة
+            if (selectedImage != null) _buildImagePreview(),
+
+            // Input Field
+            ChatInputField(
+              controller: messageController,
+              onSend: sendMessage,
+              onPickImage: selectImage,
+            ),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildHeader() {
+  // معاينة الصورة قبل الإرسال
+  Widget _buildImagePreview() {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
       decoration: BoxDecoration(
         color: AppColors.background,
-        border: Border(bottom: BorderSide(color: AppColors.background2)),
+        border: Border(top: BorderSide(color: AppColors.background2)),
       ),
       child: Row(
         children: [
-          IconButton(
-            onPressed: () => Navigator.pop(context),
-            icon: const Icon(
-              Icons.arrow_back_ios_new,
-              color: AppColors.secondary,
+          ClipRRect(
+            borderRadius: BorderRadius.circular(12),
+            child: Image.file(
+              File(selectedImage!.path),
+              width: 75,
+              height: 75,
+              fit: BoxFit.cover,
             ),
           ),
 
-          const SizedBox(width: 8),
+          const SizedBox(width: 12),
 
           const Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'المساعد الذكي للنبات',
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.secondary,
-                  ),
-                ),
-                SizedBox(height: 4),
-                Text(
-                  'اسألني أي سؤال عن نباتك',
-                  style: TextStyle(fontSize: 12, color: Colors.grey),
-                ),
-              ],
+            child: Text(
+              'تم اختيار صورة النبات',
+              style: TextStyle(
+                color: AppColors.secondary,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
 
-          Container(
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              color: AppColors.background2,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: const Icon(
-              Icons.smart_toy_outlined,
-              color: AppColors.primary,
-              size: 25,
-            ),
+          IconButton(
+            onPressed: removeSelectedImage,
+            icon: const Icon(Icons.close, color: Colors.red),
           ),
         ],
       ),

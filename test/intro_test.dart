@@ -292,7 +292,7 @@ void main() {
   testWidgets(
     'Sign up shows errors and routes to demo verification',
     (t) async {
-      await t.pumpWidget(MyApp());
+      await t.pumpWidget(Zar3a());
 
       await t.pump(const Duration(seconds: 4));
       await t.pumpAndSettle();
@@ -386,7 +386,7 @@ void main() {
   testWidgets(
     'Forgot password navigates through all demo screens',
     (t) async {
-      await t.pumpWidget(MyApp());
+      await t.pumpWidget(Zar3a());
 
       await t.pump(const Duration(seconds: 4));
       await t.pumpAndSettle();
@@ -484,7 +484,7 @@ void main() {
       addTearDown(t.view.resetPhysicalSize);
       addTearDown(t.view.resetDevicePixelRatio);
 
-      await t.pumpWidget(MyApp());
+      await t.pumpWidget(Zar3a());
 
       await t.pump(const Duration(seconds: 4));
       await t.pumpAndSettle();
@@ -541,7 +541,7 @@ void main() {
       await t.pumpWidget(
         RepaintBoundary(
           key: key,
-          child: MyApp(),
+          child: Zar3a(),
         ),
       );
 
