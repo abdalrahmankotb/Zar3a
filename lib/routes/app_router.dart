@@ -1,11 +1,10 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:zar3a/features/my_plants/view/my_plants_view.dart';
-import 'package:zar3a/features/my_plants/view_model/plants_cubit.dart';
+import 'package:zar3a/features/location/data/model/selected_location.dart';
 
-import 'route_names.dart';
-import '../injection_container/injection_container.dart';
+import 'package:zar3a/injection_container/injection_container.dart';
+import 'package:zar3a/routes/route_names.dart';
 
 // Splash
 import '../features/splash/view/splash_view.dart';
@@ -18,7 +17,6 @@ import '../features/onboarding/view_model/onboarding_cubit.dart';
 // Location
 import '../features/location/view/location_view.dart';
 import '../features/location/view_model/location_cubit.dart';
-import '../features/location/data/model/selected_location.dart';
 
 // Preferences
 import '../features/preferences/view/preferences_view.dart';
@@ -35,7 +33,11 @@ import '../features/auth/view_model/recovery_cubit.dart';
 import '../features/auth/view_model/verification_cubit.dart';
 import '../features/auth/data/model/auth_draft.dart';
 
-GoRouter appRouter(AppDependencies dependencies) {
+// My Plants
+import '../features/my_plants/view/my_plants_view.dart';
+import '../features/my_plants/view_model/plants_cubit.dart';
+
+GoRouter appRouter() {
   return GoRouter(
     initialLocation: RouteNames.splash,
 
@@ -46,7 +48,7 @@ GoRouter appRouter(AppDependencies dependencies) {
         name: RouteNames.splash,
         builder: (context, state) {
           return BlocProvider(
-            create: (_) => SplashCubit(),
+            create: (_) => getIt<SplashCubit>(),
             child: const SplashView(),
           );
         },
@@ -58,7 +60,7 @@ GoRouter appRouter(AppDependencies dependencies) {
         name: RouteNames.onboarding,
         builder: (context, state) {
           return BlocProvider(
-            create: (_) => OnboardingCubit(dependencies.onboarding),
+            create: (_) => getIt<OnboardingCubit>(),
             child: const OnboardingView(),
           );
         },
@@ -70,7 +72,7 @@ GoRouter appRouter(AppDependencies dependencies) {
         name: RouteNames.location,
         builder: (context, state) {
           return BlocProvider(
-            create: (_) => LocationCubit(dependencies.location),
+            create: (_) => getIt<LocationCubit>(),
             child: const LocationView(),
           );
         },
@@ -82,9 +84,8 @@ GoRouter appRouter(AppDependencies dependencies) {
         name: RouteNames.preferences,
         builder: (context, state) {
           return BlocProvider(
-            create: (_) => PreferencesCubit(
-              dependencies.preferences,
-              location: state.extra is IntroLocation
+            create: (_) => getIt<PreferencesCubit>(
+              param1: state.extra is IntroLocation
                   ? state.extra as IntroLocation
                   : null,
             ),
@@ -112,7 +113,7 @@ GoRouter appRouter(AppDependencies dependencies) {
         name: RouteNames.login,
         builder: (context, state) {
           return BlocProvider(
-            create: (_) => AuthCubit(dependencies.auth),
+            create: (_) => getIt<AuthCubit>(),
             child: const AuthView(),
           );
         },
@@ -124,7 +125,7 @@ GoRouter appRouter(AppDependencies dependencies) {
         name: RouteNames.signup,
         builder: (context, state) {
           return BlocProvider(
-            create: (_) => AuthCubit(dependencies.auth),
+            create: (_) => getIt<AuthCubit>(),
             child: const AuthView(signup: true),
           );
         },
@@ -136,7 +137,7 @@ GoRouter appRouter(AppDependencies dependencies) {
         name: RouteNames.recovery,
         builder: (context, state) {
           return BlocProvider(
-            create: (_) => RecoveryCubit(dependencies.auth),
+            create: (_) => getIt<RecoveryCubit>(),
             child: const RecoveryView(),
           );
         },
@@ -148,20 +149,24 @@ GoRouter appRouter(AppDependencies dependencies) {
         name: RouteNames.verification,
         builder: (context, state) {
           return BlocProvider(
-            create: (_) => VerificationCubit(),
+            create: (_) => getIt<VerificationCubit>(),
             child: VerificationView(
               draft: state.extra is AuthDraft ? state.extra as AuthDraft : null,
             ),
           );
         },
       ),
+
+      // My Plants
       GoRoute(
         path: RouteNames.myplants,
         name: RouteNames.myplants,
-        builder: (context, state) => BlocProvider(
-          create: (_) => PlantsCubit(dependencies.plants)..loadPlants(),
-          child: const MyPlantsView(),
-        ),
+        builder: (context, state) {
+          return BlocProvider(
+            create: (_) => getIt<PlantsCubit>()..loadPlants(),
+            child: const MyPlantsView(),
+          );
+        },
       ),
     ],
 
